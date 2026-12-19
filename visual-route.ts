@@ -38,6 +38,14 @@ export function registerVisualTool<A>(ctx: Context, app: Vision, tool: ToolDefin
   return true;
 }
 
+const galleries = new WeakMap<Context, any>();
+export function observeGallery(ctx: Context) {
+  ctx.optional?.('gallery', binding => {
+    if (binding) galleries.set(ctx, binding.service);
+    else galleries.delete(ctx);
+  });
+}
+
 /** 视觉工具只认自己发的 vis_<48hex> 引用；图库/浏览给的是另一种引用。
  *  这里先请出图方把原图交出来，再换成本会话的视觉引用，避免"引用无效"。
  *  找不到就原样返回，让工具按原来的报错路径走。 */
@@ -45,23 +53,27 @@ export async function adoptMediaRef(ctx: Context, app: Vision, sessionId: string
   const value = String(mediaRef ?? '');
   if (/^vis_[a-f0-9]{48}$/.test(value)) return value;
   try {
-    const gallery = (ctx as any).get?.('gallery', false);
+    const gallery = galleries.get(ctx);
     if (!gallery) return value;
     let base64 = '', mime = '';
-    if (typeof gallery.readOffer === 'function') {
+    const saved = /^[a-f0-9]{64}$/.test(value);
+    if (saved && !(await gallery.status?.())?.originalsAllowed) return value;
+    if (!saved && typeof gallery.readOffer === 'function') {
       const offered = await gallery.readOffer({ sessionId, mediaRef: value }, { signal });
       base64 = typeof offered?.base64 === 'string' ? offered.base64 : '';
       mime = typeof offered?.mime === 'string' ? offered.mime : '';
     }
-    if ((!base64 || !mime) && typeof gallery.readMedia === 'function' && /^[a-f0-9]{64}$/.test(value)) {
+    if ((!base64 || !mime) && typeof gallery.readMedia === 'function' && saved) {
       const media = await gallery.readMedia(value, { signal });
       base64 = typeof media?.base64 === 'string' ? media.base64 : '';
       mime = typeof media?.mime === 'string' ? media.mime : '';
     }
     if (!base64 || !mime) return value;
+    signal?.throwIfAborted();
     const offer = await app.offerMedia({ sessionId, base64, mime }, { signal });
     return typeof offer?.mediaRef === 'string' && offer.mediaRef ? offer.mediaRef : value;
   } catch {
+    signal?.throwIfAborted();
     return value;
   }
 }
