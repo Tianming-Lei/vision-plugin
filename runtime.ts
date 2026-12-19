@@ -165,21 +165,22 @@ export class Vision implements VisionService {
     return this.operation(async (signal) => {
       const o = object(input);
       const sessionId = identity(o.sessionId);
-      const list = Array.isArray(o.images) ? o.images.slice(0, 4) : [];
+      const list = Array.isArray(o.images) ? o.images : [];
+      if (list.length > 16) fail('invalid_input', '一次最多识别16张图片。');
       if (!list.length) fail('invalid_input', '需要至少一张图片。');
       const texts: string[] = [];
       for (const item of list) {
         signal.throwIfAborted();
         const base64 = typeof item?.base64 === 'string' ? item.base64 : '';
         const mime = typeof item?.mime === 'string' && item.mime ? item.mime : 'image/png';
-        if (!base64.length) continue;
+        if (!base64.length) fail('invalid_input', '图片内容为空。');
         const bytes = Buffer.from(base64, 'base64');
-        if (!bytes.length) continue;
+        if (!bytes.length) fail('invalid_input', '图片解码失败。');
         const offered = await this.store.offer(sessionId, bytes, (path) => inspectMedia(bytes, path, mime, this.decoder, signal), signal);
         try {
           const understood = await this.understand({ sessionId, mediaRef: offered.mediaRef, visual: true }, { signal });
           const frames = understood.visual?.images ?? [];
-          if (!frames.length) continue;
+          if (!frames.length) fail('describe_failed', '没有可识别的画面。');
           const evidence: any = await this.describeVisual(
             frames,
             typeof o.question === 'string' ? o.question : undefined,
@@ -187,7 +188,8 @@ export class Vision implements VisionService {
             { sessionId, mediaRef: offered.mediaRef },
           );
           const text = typeof evidence?.text === 'string' ? evidence.text.trim() : '';
-          if (text) texts.push(text);
+          if (!text) fail('describe_failed', '未能识别全部图片。');
+          texts.push(text);
         } finally {
           await this.release({ sessionId, mediaRef: offered.mediaRef }, { signal }).catch(() => {});
         }

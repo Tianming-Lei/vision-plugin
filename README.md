@@ -1,40 +1,29 @@
-﻿# WhaleLife 视觉插件补丁（vision 0.5.0）
+# 视觉插件与图库引用
 
-给 WhaleLife 的视觉插件打三处补丁，让"主模型看图"这条路真正走通：
-1. **图库互认** —— 图库 mediaRef（UUID）与视觉插件 vis_ 引用互认，主模型能看清聊天里的图；
-2. **describeImages** —— 原始图片字节 → 文字描述（本机视觉模型），供核心降级用；
-3. **多模态识图路由** —— 主模型能吃图就直连，不能就交给视觉插件描述，配合 core/session.ts 的能力记忆。
+配合 [Gallery](https://github.com/iinukami/whalelife-plugin-gallery) 使用。补充可选图库依赖，处理图库引用和视觉引用互认。describeImages 校验空输入和数量上限，一次最多 16 张。安装后重载图库和视觉插件。仓库的 package.json 仅用于标记补丁，不要覆盖插件自身的包元数据。
 
-## 文件清单
+## 安装与恢复
 
-| 文件 | 作用 |
+2026.12.20 社区修改版，源自 [WhaleLife](https://github.com/iinukami/whalelife)。请保留许可与来源说明。对照版本为 core 0.1.16、gallery 0.1.4、vision 0.5.0、QQ 0.26.0、群聊 0.6.10、Studio 0.2.26。其他版本先手工合并。旧版本可在 before-20261220 标签查看。
+
+下载本仓库 main 或 zip 分支内的模块压缩包，完整解压。在目录中打开 Windows PowerShell。先预检，再停止受影响的程序并应用。默认目录为 D:\whalelife 和 D:\ComfyUI。可用 -Root 和 -ComfyRoot 指定目标，启动器内置路径需另行核对。
+
+```powershell
+.\apply.ps1 -DryRun
+.\apply.ps1
+.\verify.ps1
+```
+
+manifest.json 列出源文件、安装位置和已知版本哈希。发现未知版本会停止，不要绕过检查。脚本会备份改动文件到鲸鱼根目录下的 backups 并输出路径。需要回滚时先停止相关程序，再运行 .\apply.ps1 -Restore '对应备份目录'。多模块按安装逆序恢复。校验只能检查一致性，不能证明文件来源。安装后重新启动对应进程。
+
+## 对应文件
+
+| 仓库文件 | 安装位置 |
 |---|---|
-| `runtime.ts` | `describeImages()`：原始图片 → 文字描述（offerMedia → understand → describeVisual） |
-| `index.ts` | 服务暴露 `describeImages` |
-| `types.ts` | `VisionService.describeImages` 类型 |
-| `visual-route.ts` | `adoptMediaRef()`：图库 mediaRef ↔ 视觉 vis_ 互认 |
-| `view-tool.ts` / `understand-tool.ts` | 两个视觉工具先换引用再处理 |
-
-## 怎么装
-
-1. 把这 6 个文件覆盖到 `D:\whalelife\plugins\vision\src\`；
-2. 控制台重载 vision 插件（`POST /api/plugin {"id":"vision","action":"reload"}`）；
-3. 或在 WhaleLife 里：设置 → 插件 → 重载。
-
-需要同时配合 `core/session.ts`（多模态路由，见另一个仓库 `whalelife-patches-main`）。
-
-验收：用一张出图喂 `describeImages`，应返回 `ok=True engine=local_vision` 和中文描述；图库引用喂给 `media_understand`，应返回 `adopted=vis_…`。
-
-## 背景与判定
-
-- 完整目录见 `PATCHES.md`（本地 `D:\whalelife\patches\`）；
-- 踩坑复盘见 `BACKGROUND.md`（WMI 停进程、显存仲裁、编码坑等）。
-
-## 仓库结构
-
-- `main` 分支：直接可用的实现文件（6 个 .ts）
-- `zip` 分支：上面的打包压缩件
-
-## License
-
-MIT
+| index.ts | plugins/vision/src/index.ts |
+| runtime.ts | plugins/vision/src/runtime.ts |
+| types.ts | plugins/vision/src/types.ts |
+| understand-tool.ts | plugins/vision/src/understand-tool.ts |
+| view-tool.ts | plugins/vision/src/view-tool.ts |
+| visual-route.ts | plugins/vision/src/visual-route.ts |
+| plugin.yaml | plugins/vision/plugin.yaml |

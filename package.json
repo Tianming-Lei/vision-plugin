@@ -1,8 +1,9 @@
-﻿{
+{
   "name": "whalelife-patches-vision-plugin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "WhaleLife 视觉插件补丁：gallery 互认 + describeImages + 多模态识图路由",
   "main": "README.md",
-  "license": "MIT",
-  "scripts": {}
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {},
+  "private": true
 }

@@ -19,7 +19,10 @@ import { registerViewTool } from './view-tool.ts';
 import { VisualToolScope } from './visual-tool-scope.ts';
 import { OllamaManager } from './ollama-manager.ts';
 
+import { observeGallery } from './visual-route.ts';
+
 export async function apply(ctx: Context) {
+  observeGallery(ctx);
   const ollama = new OllamaManager(fileURLToPath(new URL('../data/ollama/', import.meta.url)), ctx.signal);
   let app: Vision | undefined, config: Config = { ...defaults }, error: ReturnType<typeof safeError> | undefined;
   let pendingReload = false, applying = false;
