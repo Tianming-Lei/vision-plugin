@@ -1,5 +1,11 @@
 # 视觉插件与图库引用
 
+## 2026.12.20.5 本地画风识别
+
+本地 Ollama 的 `qwen3.5:4b` 和 `qwen3.5:2b` 在回答画风问题时会分别观察主体和背景。对 AI 生成的判断仅供参考。局部重绘、混合风格和小字仍可能误判。
+
+推荐在鲸鱼模型设置中添加本机已安装的 `qwen3.5:4b`，在视听理解里选择本地 Ollama 连接和该模型，保存并应用。请确保本机服务已启动。安装包不会改写已有模型、密钥或聊天设置。
+
 ## 2026.12.20.4 本机视觉验证
 
 修复取消识图后仍占用临时媒体配额的问题。直接识图省略 MIME 时支持 PNG、JPEG、GIF 和 WebP，显式声明不匹配时仍拒绝。使用本地 Ollama 的 qwen3.5:2b 和 qwen3.5:4b 验证多图描述及图库引用。模型对风格的判断可能有误。
@@ -7,7 +13,7 @@
 安装补丁并启动本机 Ollama 后，可用以下命令复测。请选择本机已安装的视觉模型和自己的测试图片。脚本使用临时目录，检查损坏编码、取消清理和实际文字描述，不更改鲸鱼配置。
 
 ```powershell
-node test-local-vision.mjs D:\whalelife qwen3.5:2b sample.jpg sample.png
+node test-local-vision.mjs D:\whalelife qwen3.5:4b sample.jpg sample.png
 ```
 
 ## 2026.12.20.3 功能实测
@@ -40,6 +46,7 @@ manifest.json 列出源文件、安装位置和已知版本哈希。发现未知
 | 仓库文件 | 安装位置 |
 |---|---|
 | index.ts | plugins/vision/src/index.ts |
+| local-vision.ts | plugins/vision/src/local-vision.ts |
 | runtime.ts | plugins/vision/src/runtime.ts |
 | types.ts | plugins/vision/src/types.ts |
 | understand-tool.ts | plugins/vision/src/understand-tool.ts |

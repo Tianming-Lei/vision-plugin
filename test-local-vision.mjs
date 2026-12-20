@@ -40,6 +40,12 @@ try {
   assert.ok(result.text.trim());
   assert.equal(app.store.summary().items, 0);
   console.log(result.text);
+  const style = await app.describeImages({
+    images: [images[0]], sessionId, question: '请简短描述主体和周边细节，并判断画面风格，限60字。'
+  });
+  assert.ok(style.text.trim());
+  assert.equal(app.store.summary().items, 0);
+  console.log(style.text);
 } finally {
   await app.stop();
   await rm(temp, {recursive:true,force:true});
