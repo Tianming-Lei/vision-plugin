@@ -1,6 +1,6 @@
 {
   "module": "vision-plugin",
-  "version": "2026.12.20.3",
+  "version": "2026.12.20.4",
   "files": [
     {
       "source": "index.ts",
@@ -17,8 +17,9 @@
     {
       "source": "runtime.ts",
       "path": "plugins/vision/src/runtime.ts",
-      "sha256": "322a4c523244ef029064b75e9a769b1825b2ec099ce5d2d2101349f9ec369d79",
+      "sha256": "38c1de7471a5d872904b27d42cc6f163e741e4256bef0cd91087fd259f716a9f",
       "accept": [
+        "38c1de7471a5d872904b27d42cc6f163e741e4256bef0cd91087fd259f716a9f",
         "322a4c523244ef029064b75e9a769b1825b2ec099ce5d2d2101349f9ec369d79",
         "f41a758f661833b4fa058943d45b649f092c2802503c89fb20da80357f49c700",
         "1d2bfd54de66fbbfcbda72cb96a1bd043ad147907d568f61ceab5fd8cacb3f50",

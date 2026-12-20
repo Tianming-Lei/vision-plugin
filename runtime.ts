@@ -172,8 +172,19 @@ export class Vision implements VisionService {
       for (const item of list) {
         signal.throwIfAborted();
         const base64 = typeof item?.base64 === 'string' ? item.base64 : '';
-        const mime = typeof item?.mime === 'string' && item.mime ? item.mime : 'image/png';
         if (!base64.length) fail('invalid_input', '图片内容为空。');
+        if (item?.mime !== undefined && typeof item.mime !== 'string')
+          fail('invalid_input', '图片 MIME 类型无效。');
+        // The direct image API allows an omitted MIME. Only infer image types;
+        // offerMedia still validates the complete encoding, header and decoder result.
+        let mime = item.mime;
+        if (!mime) {
+          const head = Buffer.from(base64.slice(0, 16), 'base64');
+          if (head[0] === 255 && head[1] === 216 && head[2] === 255) mime = 'image/jpeg';
+          else if (/^GIF8[79]a$/.test(head.subarray(0, 6).toString('latin1'))) mime = 'image/gif';
+          else if (head.subarray(0, 4).toString() === 'RIFF' && head.subarray(8, 12).toString() === 'WEBP') mime = 'image/webp';
+          else mime = 'image/png';
+        }
         // Apply the same byte limit and canonical encoding checks as uploaded media.
         const offered = await this.offerMedia({ sessionId, base64, mime }, { signal });
         try {
@@ -190,7 +201,11 @@ export class Vision implements VisionService {
           if (!text) fail('describe_failed', '未能识别全部图片。');
           texts.push(text);
         } finally {
-          await this.release({ sessionId, mediaRef: offered.mediaRef }, { signal }).catch(() => {});
+          // This private offer belongs to the operation. Cancellation must not
+          // prevent cleanup or consume another public operation slot.
+          await this.store.release(sessionId, offered.mediaRef).catch(() => {
+            if (!this.closed) this.cleanupFailed = true;
+          });
         }
       }
       if (!texts.length) fail('describe_failed', '本地视觉没有返回可用描述。');
