@@ -1,6 +1,6 @@
 {
   "module": "vision-plugin",
-  "version": "2026.12.20.4",
+  "version": "2026.12.20.5",
   "files": [
     {
       "source": "index.ts",
@@ -79,6 +79,18 @@
         "438ea52612c366117b4a1ae5a3b175888eee69edc7bfef494463403a3c488d87",
         "8582be6fa0b6d047d19200d46812d13477ec5d99728981170cba97f38b4e9a17",
         "cc89a2de445d186675eb09481623b9e019e53e635e6b352c722eccb89a8ce0a3"
+      ],
+      "create": false
+    },
+    {
+      "source": "local-vision.ts",
+      "path": "plugins/vision/src/local-vision.ts",
+      "sha256": "50a19d09c32ba283fd8f8e536b38ca221a7d299eac74a1aac14eae9919bac1ca",
+      "accept": [
+        "3a38445752c0cc57ba0f03b80bfeb5062f1961f6e6c600dc8afd30c41510194c",
+        "50a19d09c32ba283fd8f8e536b38ca221a7d299eac74a1aac14eae9919bac1ca",
+        "b7915abc432f3d988114a2d87c6980e4ab0e6dc1bc184e850440f94f259696f1",
+        "df5c7ddce0f40446b5bd75939ada9ca1d2800a07a47a598d09a7fbe7ac9547f6"
       ],
       "create": false
     }
