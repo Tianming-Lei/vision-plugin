@@ -174,9 +174,8 @@ export class Vision implements VisionService {
         const base64 = typeof item?.base64 === 'string' ? item.base64 : '';
         const mime = typeof item?.mime === 'string' && item.mime ? item.mime : 'image/png';
         if (!base64.length) fail('invalid_input', '图片内容为空。');
-        const bytes = Buffer.from(base64, 'base64');
-        if (!bytes.length) fail('invalid_input', '图片解码失败。');
-        const offered = await this.store.offer(sessionId, bytes, (path) => inspectMedia(bytes, path, mime, this.decoder, signal), signal);
+        // Apply the same byte limit and canonical encoding checks as uploaded media.
+        const offered = await this.offerMedia({ sessionId, base64, mime }, { signal });
         try {
           const understood = await this.understand({ sessionId, mediaRef: offered.mediaRef, visual: true }, { signal });
           const frames = understood.visual?.images ?? [];
