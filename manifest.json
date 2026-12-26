@@ -1,25 +1,28 @@
 {
   "module": "vision-plugin",
-  "version": "2026.12.20.7",
+  "version": "2026.12.26.4",
   "files": [
     {
       "source": "index.ts",
       "path": "plugins/vision/src/index.ts",
-      "sha256": "baab03c30e42eb2bcc45c09d59bec9ae3e86f87a8cb7b1c14483958913694d40",
+      "sha256": "d5ff10dd65d0497a002e06cf56baca5165812ad2d8b3eb00305020abec959286",
       "accept": [
+        "d5ff10dd65d0497a002e06cf56baca5165812ad2d8b3eb00305020abec959286",
+        "baab03c30e42eb2bcc45c09d59bec9ae3e86f87a8cb7b1c14483958913694d40",
         "1bc5fcc34b00b01e514ec23422a3f91504179520cfc2b8c33f21a0ef1978732f",
         "588e56309e2f415c800364a0ea81679946de25b1714ac57fc7d7ae515c3f7a99",
-        "94179cfb2b918fb327070e8201885a6cad892c68702e727e3bafa7e38598d345",
-        "baab03c30e42eb2bcc45c09d59bec9ae3e86f87a8cb7b1c14483958913694d40"
+        "94179cfb2b918fb327070e8201885a6cad892c68702e727e3bafa7e38598d345"
       ],
       "create": false
     },
     {
       "source": "runtime.ts",
       "path": "plugins/vision/src/runtime.ts",
-      "sha256": "38c1de7471a5d872904b27d42cc6f163e741e4256bef0cd91087fd259f716a9f",
+      "sha256": "7946a8e6c155e2ea847a9981e412957fae449a821b1968f09f4ed75f9fa32169",
       "accept": [
+        "7946a8e6c155e2ea847a9981e412957fae449a821b1968f09f4ed75f9fa32169",
         "38c1de7471a5d872904b27d42cc6f163e741e4256bef0cd91087fd259f716a9f",
+        "307cc241aed7d521ec0b5e8631cd0d03b906833c472717441d0ca4215be7856c",
         "322a4c523244ef029064b75e9a769b1825b2ec099ce5d2d2101349f9ec369d79",
         "f41a758f661833b4fa058943d45b649f092c2802503c89fb20da80357f49c700",
         "1d2bfd54de66fbbfcbda72cb96a1bd043ad147907d568f61ceab5fd8cacb3f50",
@@ -31,18 +34,20 @@
     {
       "source": "types.ts",
       "path": "plugins/vision/src/types.ts",
-      "sha256": "c582e0420763e818785ab99f1091d72bd9c7d8db0bdb085de8c63e4ba705e40b",
+      "sha256": "3a89e890bb1627460a1a275e2dc3bcf1ecf9ae616eaed277df349d020e05cc23",
       "accept": [
-        "46b657c424bf8f17734c7e07db569f45fea350d491b4f5f823b720dac3a8b503",
-        "c582e0420763e818785ab99f1091d72bd9c7d8db0bdb085de8c63e4ba705e40b"
+        "3a89e890bb1627460a1a275e2dc3bcf1ecf9ae616eaed277df349d020e05cc23",
+        "c582e0420763e818785ab99f1091d72bd9c7d8db0bdb085de8c63e4ba705e40b",
+        "46b657c424bf8f17734c7e07db569f45fea350d491b4f5f823b720dac3a8b503"
       ],
       "create": false
     },
     {
       "source": "understand-tool.ts",
       "path": "plugins/vision/src/understand-tool.ts",
-      "sha256": "2f8800a86ed6758fd60ec5bfe6866a56f21ff109f4c97bf23cc53b464dd5d9f2",
+      "sha256": "c3a8eb1e19b3d084e3fc6fe5120841b40d57a69122ae67456c2aa7b12ff7b848",
       "accept": [
+        "c3a8eb1e19b3d084e3fc6fe5120841b40d57a69122ae67456c2aa7b12ff7b848",
         "2f8800a86ed6758fd60ec5bfe6866a56f21ff109f4c97bf23cc53b464dd5d9f2",
         "99797a807d72a3c30f1f32915e93a9cd41e3f7ffea144b7098a731156df0e370"
       ],
@@ -51,8 +56,9 @@
     {
       "source": "view-tool.ts",
       "path": "plugins/vision/src/view-tool.ts",
-      "sha256": "16d64df05abe8e44a4a5669fabc0ea36ffa11dc62a34754f9ebb61eb97e3efc7",
+      "sha256": "234f80d7613ecec1faf18583f16673e856794edb400fe168671223903c9da6b3",
       "accept": [
+        "234f80d7613ecec1faf18583f16673e856794edb400fe168671223903c9da6b3",
         "16d64df05abe8e44a4a5669fabc0ea36ffa11dc62a34754f9ebb61eb97e3efc7",
         "499610049361cd4fd94e966b4e60dea489529234fdec2a3cdee5cf93a19f7508"
       ],
@@ -61,11 +67,13 @@
     {
       "source": "visual-route.ts",
       "path": "plugins/vision/src/visual-route.ts",
-      "sha256": "bf9a6c70ef267e1705811a6d6486ff7c90419244ebfa79dbf928e8db982e953f",
+      "sha256": "6fcc9e7b61041f9eb18066a8e1e459228e344e0317f2a1e38d4394f8010767b7",
       "accept": [
+        "6fcc9e7b61041f9eb18066a8e1e459228e344e0317f2a1e38d4394f8010767b7",
+        "bf9a6c70ef267e1705811a6d6486ff7c90419244ebfa79dbf928e8db982e953f",
+        "f00de8a761049e0ca97ccc49e2f8fb7c1f20f2fecfb2a3101e8b626135b5d259",
         "4539f39634c5b1db9599472a1bd25fad34158b914c0addf5cc6c8efb7d942b8b",
         "58102891632c190959cd1634bdfc4eb6d255f80408a77e1d81e0f3afac86c65a",
-        "bf9a6c70ef267e1705811a6d6486ff7c90419244ebfa79dbf928e8db982e953f",
         "d42cfa50d93ebc4d554e73a264b9eedfd869130be9ea1692a740775f439bf19d",
         "fb232572f6b6a6080c2bed655e6b659619385c71775e37df036d12800d433155"
       ],
@@ -85,13 +93,15 @@
     {
       "source": "local-vision.ts",
       "path": "plugins/vision/src/local-vision.ts",
-      "sha256": "ff8c78d742fa92437661331c91495830e808439d46d001f04c6ccc3586c9c381",
+      "sha256": "1e0d67beb2cec4c275f55028f2b8aaa6bd495ad593b95463ba214fda10e84fa5",
       "accept": [
+        "1e0d67beb2cec4c275f55028f2b8aaa6bd495ad593b95463ba214fda10e84fa5",
+        "ff8c78d742fa92437661331c91495830e808439d46d001f04c6ccc3586c9c381",
+        "312c66245eccc52d240a555eae9db08a5b1695372b9998a5a8dc1d065e7d44d2",
         "3a38445752c0cc57ba0f03b80bfeb5062f1961f6e6c600dc8afd30c41510194c",
         "50a19d09c32ba283fd8f8e536b38ca221a7d299eac74a1aac14eae9919bac1ca",
         "b7915abc432f3d988114a2d87c6980e4ab0e6dc1bc184e850440f94f259696f1",
-        "df5c7ddce0f40446b5bd75939ada9ca1d2800a07a47a598d09a7fbe7ac9547f6",
-        "ff8c78d742fa92437661331c91495830e808439d46d001f04c6ccc3586c9c381"
+        "df5c7ddce0f40446b5bd75939ada9ca1d2800a07a47a598d09a7fbe7ac9547f6"
       ],
       "create": false
     },
@@ -103,6 +113,36 @@
         "5d7164c29f685469ab60f0aa0f7a09fe106ea361b39fb11b34b6bde900308146"
       ],
       "sha256": "5d7164c29f685469ab60f0aa0f7a09fe106ea361b39fb11b34b6bde900308146"
+    },
+    {
+      "source": "page.ts",
+      "path": "plugins/vision/src/page.ts",
+      "sha256": "a3f43c66a8a1af49650d17c3e32c5500ec822e039aa6c9802400a690fd3ba4f1",
+      "accept": [
+        "a3f43c66a8a1af49650d17c3e32c5500ec822e039aa6c9802400a690fd3ba4f1",
+        "2cf624852e68a506caa9832b2e44dac31538643f5779a435e9d287d3ff40ef65",
+        "c005425f0bfb13b56933a29cd157c6c6a701c5c7d20dbdff10820d51bcc478f4"
+      ],
+      "create": false
+    },
+    {
+      "source": "screen-tool.ts",
+      "path": "plugins/vision/src/screen-tool.ts",
+      "sha256": "58eb6efa619826489a49ed921e8520798f71be3ef4822526416343f42cd9afb3",
+      "accept": [
+        "58eb6efa619826489a49ed921e8520798f71be3ef4822526416343f42cd9afb3",
+        "8f8118fbd6b780f5ec25a035f350a09cd43152618e206521276a0b3ce790f84d"
+      ],
+      "create": false
+    },
+    {
+      "source": "vision-fallback.ts",
+      "path": "plugins/vision/src/vision-fallback.ts",
+      "sha256": "8e3e1b33d7405ca3093d8ece8b3c22953d212a87006eeaeb99d22b9dcd83cafe",
+      "accept": [
+        "8e3e1b33d7405ca3093d8ece8b3c22953d212a87006eeaeb99d22b9dcd83cafe"
+      ],
+      "create": true
     }
   ]
 }
