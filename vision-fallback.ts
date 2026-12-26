@@ -10,7 +10,7 @@ import { Agent, fetch } from 'undici';
 export const primaryId = 'model_sf_qwen35vl4b';
 export const backupId = 'model_qwen35vl4b';
 export const cloudMs = 150_000;
-export const localMs = 65_000;
+export const localMs = 100_000;
 export type VisualInput = {
   system?: string;
   question: string;
@@ -53,7 +53,7 @@ async function runLocal(input: VisualInput, signal: AbortSignal): Promise<LocalA
       || input.images.reduce((n,x)=>n+x.length,0) > 32 * 1024 * 1024) throw Error('invalid frames');
   // Use the same system-wide GPU lease as drawing, voice and ordinary local vision.
   let release: (() => void) | undefined;
-  const dispatcher = new Agent({ connect: { timeout: 3000 } });
+  const dispatcher = new Agent({ connect: { timeout: 8000 } });
   try {
     if (limitedHost) release = await gpuLease('4b',signal);
     const post = async (route: 'show'|'chat', data: object) => {
@@ -115,6 +115,8 @@ export async function withVisionBackup<T>(
       || !['https://api.siliconflow.cn/v1','https://api.siliconflow.cn/v1/'].includes(c.base_url))
     throw Object.assign(Error('云端识图连接或模型已变更，未发送图片。'),{code:'cloud_vision_config'});
   const ms = Math.min(limits?.cloudMs ?? cloudMs, cloudMs);
+  // Reuse unused cloud time on a slow cold start without extending a batch.
+  const end = performance.now() + (limits ? Math.min(230_000, limits.cloudMs + limits.localMs) : 230_000);
   const deadline=AbortSignal.timeout(ms);
   const bounded=AbortSignal.any([signal,deadline]);
   try {
@@ -125,7 +127,8 @@ export async function withVisionBackup<T>(
     signal.throwIfAborted();
     if (!deadline.aborted && !transient(error)) throw error;
   }
-  const local=AbortSignal.any([signal,AbortSignal.timeout(Math.min(limits?.localMs ?? localMs,localMs))]);
+  const left = Math.max(1, Math.floor(end - performance.now()));
+  const local=AbortSignal.any([signal,AbortSignal.timeout(Math.min(left,localMs))]);
   try {
     const connection=await resolveBackup(lookup,local);
     local.throwIfAborted();

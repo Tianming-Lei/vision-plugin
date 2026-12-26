@@ -198,7 +198,7 @@ export class Vision implements VisionService {
           const frames = understood.visual?.images ?? [];
           if (!frames.length) fail('describe_failed', '没有可识别的画面。');
           const share = Math.max(1, Math.floor((expires-performance.now()) / (list.length-texts.length)));
-          const reserve = Math.min(65_000, Math.ceil(share*0.35));
+          const reserve = Math.min(78_000, Math.ceil(share*0.35));
           const evidence = await this.describeVisual(
             frames,
             typeof o.question === 'string' ? o.question : undefined,
