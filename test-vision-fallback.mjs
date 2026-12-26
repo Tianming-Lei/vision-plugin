@@ -37,7 +37,7 @@ for (const file of entries) {
   };
   test(file.path, async t => {
     assert.equal(cloudMs, 150000);
-    assert.equal(localMs, 65000);
+    assert.equal(localMs, 100000);
     const calls = [];
     let remote = false;
     globalThis.__visionTestFetch = async (endpoint, options) => {

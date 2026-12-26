@@ -1,6 +1,6 @@
 {
   "module": "vision-plugin",
-  "version": "2026.12.26.4",
+  "version": "2026.12.26.5",
   "files": [
     {
       "source": "index.ts",
@@ -18,8 +18,9 @@
     {
       "source": "runtime.ts",
       "path": "plugins/vision/src/runtime.ts",
-      "sha256": "7946a8e6c155e2ea847a9981e412957fae449a821b1968f09f4ed75f9fa32169",
+      "sha256": "6dcaa0546eecd491ca622769689553f223c758a013186294b4247bda0b5acc36",
       "accept": [
+        "6dcaa0546eecd491ca622769689553f223c758a013186294b4247bda0b5acc36",
         "7946a8e6c155e2ea847a9981e412957fae449a821b1968f09f4ed75f9fa32169",
         "38c1de7471a5d872904b27d42cc6f163e741e4256bef0cd91087fd259f716a9f",
         "307cc241aed7d521ec0b5e8631cd0d03b906833c472717441d0ca4215be7856c",
@@ -117,8 +118,9 @@
     {
       "source": "page.ts",
       "path": "plugins/vision/src/page.ts",
-      "sha256": "a3f43c66a8a1af49650d17c3e32c5500ec822e039aa6c9802400a690fd3ba4f1",
+      "sha256": "c4ee470f6f17c55a023397cc83e5b75f4b7c7e1987de7ff8e06c202f239f65a5",
       "accept": [
+        "c4ee470f6f17c55a023397cc83e5b75f4b7c7e1987de7ff8e06c202f239f65a5",
         "a3f43c66a8a1af49650d17c3e32c5500ec822e039aa6c9802400a690fd3ba4f1",
         "2cf624852e68a506caa9832b2e44dac31538643f5779a435e9d287d3ff40ef65",
         "c005425f0bfb13b56933a29cd157c6c6a701c5c7d20dbdff10820d51bcc478f4"
@@ -138,8 +140,9 @@
     {
       "source": "vision-fallback.ts",
       "path": "plugins/vision/src/vision-fallback.ts",
-      "sha256": "8e3e1b33d7405ca3093d8ece8b3c22953d212a87006eeaeb99d22b9dcd83cafe",
+      "sha256": "5d758e8c6d82e57853a6505237d3ea6111a5d09685ea9602d9ce7b9e3012d5fa",
       "accept": [
+        "5d758e8c6d82e57853a6505237d3ea6111a5d09685ea9602d9ce7b9e3012d5fa",
         "8e3e1b33d7405ca3093d8ece8b3c22953d212a87006eeaeb99d22b9dcd83cafe"
       ],
       "create": true
