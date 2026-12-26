@@ -23,6 +23,7 @@ export class Vision implements VisionService {
   closed = false;
   mainModelViewing = false;
   localDescriptionTools = false;
+  cloudDescriptionTools = false;
   localVision?: LocalVision;
   cleanupFailed = false;
   timer?: ReturnType<typeof setInterval>;
@@ -46,13 +47,15 @@ export class Vision implements VisionService {
     this.timer.unref();
   }
   status() {
+    const cloud = this.config.visualUnderstanding?.backend === 'siliconflow';
     return { version: VERSION, serviceVersion: '1.0.0', mediaPreparation: !this.closed && !this.signal.aborted,
       mainModelViewing: this.mainModelViewing && !this.closed && !this.signal.aborted,
+      cloudDescriptionTools: this.cloudDescriptionTools && !this.closed && !this.signal.aborted,
       localDescriptionTools: this.localDescriptionTools && !this.closed && !this.signal.aborted,
       localVision: this.localVision?.status() ?? { backend: this.config.visualUnderstanding?.backend ?? localVisionDefaults.backend, configured: false, busy: false },
-      reason: this.config.visualUnderstanding?.backend === 'ollama' ? this.localDescriptionTools ? 'local_description_selected' : 'transient_required' : this.mainModelViewing ? 'ready' : 'multimodal_required',
-      modelSupport: this.config.visualUnderstanding?.backend === 'ollama' ? 'local_model_must_accept_images_main_receives_text' : 'selected_provider_must_accept_images',
-      message: this.config.visualUnderstanding?.backend === 'ollama'
+      reason: cloud ? (this.cloudDescriptionTools ? 'cloud_description_selected' : 'transient_required') : this.config.visualUnderstanding?.backend === 'ollama' ? this.localDescriptionTools ? 'local_description_selected' : 'transient_required' : this.mainModelViewing ? 'ready' : 'multimodal_required',
+      modelSupport: cloud ? 'cloud_model_receives_images_main_receives_text' : this.config.visualUnderstanding?.backend === 'ollama' ? 'local_model_must_accept_images_main_receives_text' : 'selected_provider_must_accept_images',
+      message: cloud ? '硅基流动 Qwen3.5-4B 优先，备用状态见 automaticFallback。主模型只收到描述文字。' : this.config.visualUnderstanding?.backend === 'ollama'
         ? '已选择本地视觉描述；主模型只收到文字。配置存在不代表 Ollama 或模型已通过实际调用。'
         : this.mainModelViewing ? '可通过 vision_view 将图片和视频采样画面交给当前主模型。' : '媒体准备服务可用；主模型查看等待宿主公开多模态工具接口。',
       supported: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', ...audioMimes],
@@ -149,15 +152,15 @@ export class Vision implements VisionService {
   captureScreen(input: ScreenInput, options?: CallOptions) {
     return this.operation(signal => this.screen.capture(input, signal, { ...visualDefaults, ...this.config.visual }), options);
   }
-  describeVisual(images: PreparedImage[], question?: string, options?: CallOptions, media?: { sessionId: string; mediaRef: string }) {
+  describeVisual(images: PreparedImage[], question?: string, options?: CallOptions, media?: { sessionId: string; mediaRef: string }, limits?: {cloudMs:number;localMs:number}) {
     return this.operation(signal => {
-      if (!this.localVision) fail('local_vision_unavailable', '本地视觉模块不可用，请检查设置。');
-      const run = () => this.localVision!.describe(images, question, signal);
+      if (!this.localVision) fail('local_vision_unavailable', '视觉模块不可用，请检查设置。');
+      const run = () => this.localVision!.describe(images, question, signal, limits);
       // Keep the source reference live through local inference and reject a late result after release/expiry.
       return media ? this.store.use(identity(media.sessionId), reference(media.mediaRef), signal, run) : run();
     }, options, 240_000);
   }
-  /** 给核心/其它插件用：拿原始图片字节直接换一段文字描述（按本机视觉模型）。 */
+  /** 给核心/其它插件用：拿原始图片字节直接换一段文字描述（按当前视觉设置）。 */
   async describeImages(
     input: { sessionId: string; question?: string; images: Array<{ base64: string; mime?: string }> },
     options?: CallOptions,
@@ -169,6 +172,9 @@ export class Vision implements VisionService {
       if (list.length > 16) fail('invalid_input', '一次最多识别16张图片。');
       if (!list.length) fail('invalid_input', '需要至少一张图片。');
       const texts: string[] = [];
+      const engines = new Set<string>();
+      // The outer operation budget is shared by all attachments. Keep some time for decoding and cleanup.
+      const expires = performance.now() + 228_000;
       for (const item of list) {
         signal.throwIfAborted();
         const base64 = typeof item?.base64 === 'string' ? item.base64 : '';
@@ -191,15 +197,26 @@ export class Vision implements VisionService {
           const understood = await this.understand({ sessionId, mediaRef: offered.mediaRef, visual: true }, { signal });
           const frames = understood.visual?.images ?? [];
           if (!frames.length) fail('describe_failed', '没有可识别的画面。');
-          const evidence: any = await this.describeVisual(
+          const share = Math.max(1, Math.floor((expires-performance.now()) / (list.length-texts.length)));
+          const reserve = Math.min(65_000, Math.ceil(share*0.35));
+          const evidence = await this.describeVisual(
             frames,
             typeof o.question === 'string' ? o.question : undefined,
             { signal },
             { sessionId, mediaRef: offered.mediaRef },
+            { cloudMs: Math.max(1, share-reserve), localMs: reserve },
           );
+          engines.add(evidence.backend === 'siliconflow' ? 'siliconflow_vision' : 'local_vision');
           const text = typeof evidence?.text === 'string' ? evidence.text.trim() : '';
           if (!text) fail('describe_failed', '未能识别全部图片。');
           texts.push(text);
+        } catch (error) {
+          // An exception here makes the channel re-submit the whole batch to
+          // the same two models. Mark the gap without inventing a caption.
+          signal.throwIfAborted();
+          if (!(error instanceof VisionError) || error.code !== 'vision_backup_failed') throw error;
+          engines.add('unavailable');
+          texts.push('【第 ' + (texts.length+1) + ' 张图片未能识别，云端和本地均未返回可用内容。】');
         } finally {
           // This private offer belongs to the operation. Cancellation must not
           // prevent cleanup or consume another public operation slot.
@@ -208,8 +225,8 @@ export class Vision implements VisionService {
           });
         }
       }
-      if (!texts.length) fail('describe_failed', '本地视觉没有返回可用描述。');
-      return { text: texts.join('\n'), engine: 'local_vision' };
+      if (!texts.length) fail('describe_failed', '视觉模型没有返回可用描述。');
+      return { text: texts.join('\n'), engine: engines.size === 1 ? [...engines][0] : engines.has('unavailable') ? 'partial_vision' : 'mixed_vision' };
     }, options, 240_000);
   }
   stop(): Promise<void> {

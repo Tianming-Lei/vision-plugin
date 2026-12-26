@@ -70,6 +70,7 @@ export async function apply(ctx: Context) {
     ctx.signal.throwIfAborted();
     const viewing = registerViewTool(ctx, next, tools);
     next.mainModelViewing = typeof ctx.tools.registerMultimodal === 'function';
+    next.cloudDescriptionTools = config.visualUnderstanding?.backend === 'siliconflow' && viewing;
     next.localDescriptionTools = config.visualUnderstanding?.backend === 'ollama' && viewing;
     registerUnderstandTool(ctx, next, tools);
     registerScreenTool(ctx, next, tools);
@@ -108,12 +109,12 @@ export async function apply(ctx: Context) {
     describe: (input, options) => ready().describe(input, options),
     prepare: (input, options) => ready().prepare(input, options),
     release: (input, options) => ready().release(input, options),
-    // 核心（或其它插件）拿原始图片字节换文字描述用；走本机视觉模型，跟设置里的“本机 Ollama 描述”一致。
+    // 核心（或其它插件）拿原始图片字节换文字描述用；遵循设置中选定的视觉描述模式。
     describeImages: (input, options) => ready().describeImages(input, options),
   };
   ctx.provide('vision', { ...service, audiovisualApiVersion: '1.0.0', understand: (input: Parameters<Vision['understand']>[0], options?: Parameters<Vision['understand']>[1]) => ready().understand(input, options) });
   ctx.tools.register({ name: 'vision_status', danger: 'safe', schema: {},
-    description: '检查媒体准备、主模型原生查看和本地视觉描述状态。mainModelViewing 只表示宿主原生图片接口，localDescriptionTools 表示本地文字工具；配置存在不代表所选模型已经通过实际调用。',
+    description: '检查媒体准备、主模型原生查看和视觉描述状态。mainModelViewing 只表示宿主原生图片接口，localDescriptionTools 和 cloudDescriptionTools 分别表示本地和云端描述工具；配置存在不代表所选模型已经通过实际调用。',
     run: status });
   const wrap = (handler: PluginHandler): PluginHandler => async (req, res, context) => {
     try { await handler(req, res, context); }
@@ -125,8 +126,8 @@ export async function apply(ctx: Context) {
   ctx.web.page('/plugins/vision/state', wrap(async (req, res) => {
     if (req.method !== 'GET') { res.statusCode = 405; res.end(); return; }
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    let models: { id: string; name: string; type: string }[] = [];
-    try { models = ctx.models.list().map(m => ({ id: m.id, name: m.name, type: m.type })); } catch { /* No selected connection is probed here. */ }
+    let models: { id: string; name: string; type: string; cloud4b: boolean }[] = [];
+    try { models = ctx.models.list().map(m => ({ id: m.id, name: m.name, type: m.type, cloud4b: m.model === 'Qwen/Qwen3.5-4B' })); } catch { /* No selected connection is probed here. */ }
     res.end(JSON.stringify({ status: status(), config, audioDefaults, visualDefaults, screenDefaults, localVisionDefaults, models,
       pendingReload, revision: revision(), applySupported: true, applying, appliedRevision, applyError, ollamaSetup: ollama.status() }));
   }));

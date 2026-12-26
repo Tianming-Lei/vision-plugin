@@ -62,7 +62,7 @@ export interface VisionService {
   describe(input: { sessionId: string; mediaRef: string }, options?: CallOptions): Promise<MediaOffer>;
   prepare(input: PrepareInput, options?: CallOptions): Promise<PreparedMedia>;
   release(input: { sessionId: string; mediaRef: string }, options?: CallOptions): Promise<{ released: boolean }>;
-  /** 原始图片字节 → 文字描述（本地视觉模型）。供核心按需把图片降级成文字时使用。 */
+  /** 原始图片字节 → 文字描述（按当前视觉设置）。供核心按需把图片降级成文字时使用。 */
   describeImages?(input: { sessionId: string; question?: string; images: Array<{ base64: string; mime?: string }> }, options?: CallOptions): Promise<{ text: string; engine: string }>;
 }
 export interface AudiovisualService extends VisionService {
